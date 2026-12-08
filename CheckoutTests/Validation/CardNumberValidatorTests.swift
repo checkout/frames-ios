@@ -99,6 +99,45 @@ final class CardNumberValidatorTests: XCTestCase {
     }
   }
 
+  func test_eagerValidateCardNumber_discoverDigitsAfterPrefix_doNotMatchDiscover() {
+    let testCases: [String: Result<Card.Scheme, ValidationError.EagerCardNumber>] = [
+      "4644": .success(.visa),
+      "46011": .success(.visa),
+      "51644": .success(.mastercard),
+      "37644": .success(.americanExpress),
+      "36011": .success(.dinersClub),
+      "36227": .success(.dinersClub)
+    ]
+
+    testCases.forEach { cardNumber, expectedResult in
+      let actualResult = subject.eagerValidate(cardNumber: cardNumber)
+      XCTAssertEqual(
+        actualResult,
+        expectedResult,
+        "expected \(expectedResult) for card number \(cardNumber), received \(actualResult)"
+      )
+    }
+  }
+
+  func test_validateCardNumber_discoverDigitsAfterPrefix_doNotMatchDiscover() {
+    let testCases: [String: Result<Card.Scheme, ValidationError.CardNumber>] = [
+      "4006011000000000000": .success(.visa),
+      "4006221260000000006": .success(.visa),
+      "4006440000000000001": .success(.visa),
+      "6011000000000000001": .success(.discover),
+      "6500000000000000003": .success(.discover)
+    ]
+
+    testCases.forEach { cardNumber, expectedResult in
+      let actualResult = subject.validate(cardNumber: cardNumber)
+      XCTAssertEqual(
+        actualResult,
+        expectedResult,
+        "expected \(expectedResult) for card number \(cardNumber), received \(actualResult)"
+      )
+    }
+  }
+
   func test_eagerValidateCardNumber_multipleValidLengths() {
     let testCases: [String: Result<Card.Scheme, ValidationError.EagerCardNumber>] = [
       // eager cards
